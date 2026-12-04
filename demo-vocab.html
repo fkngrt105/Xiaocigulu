@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小词咕噜 · 单词测试小 Demo</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      background: #faf6ee;
+      color: #2c241d;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .box {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fffdf9;
+      border: 1px solid #e6dccb;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(84, 62, 38, 0.05);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #6b5e51;
+      margin-bottom: 14px;
+    }
+    .word {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .phonetic {
+      font-size: 14px;
+      color: #938576;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .meaning {
+      background: #f5efe4;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    button {
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid #d8cbb6;
+      background: #fff;
+      color: #2c241d;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #d96b27;
+      background: #fdf0e6;
+      color: #d96b27;
+    }
+    button.primary {
+      background: #d96b27;
+      border-color: #d96b27;
+      color: #fff;
+    }
+    button.ghost-sm {
+      height: 28px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+    .result {
+      background: #f2faf5;
+      border: 1px solid #bfe3cc;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <span>🧪 小词咕噜 · 单词测试 Demo</span>
+      <span id="prog">1 / 8</span>
+    </div>
+    <div id="stage"></div>
+  </div>
+
+  <script>
+    const INITIAL_WORDS = [
+      { word: "ambiguous", phonetic: "æm'bɪɡjuəs", trans: "adj. 模棱两可的；含糊不清的" },
+      { word: "bleak", phonetic: "bliːk", trans: "adj. 萧瑟的；荒凉的；阴冷的" },
+      { word: "evoke", phonetic: "ɪ'vəʊk", trans: "v. 唤起；引起；诱发" },
+      { word: "subside", phonetic: "səb'saɪd", trans: "v. 平息；减弱；下沉" },
+      { word: "conception", phonetic: "kən'sepʃn", trans: "n. 观念；概念；构想" },
+      { word: "accommodate", phonetic: "ə'kɒmədeɪt", trans: "v. 容纳；提供住宿；适应" },
+      { word: "contraction", phonetic: "kən'trækʃn", trans: "n. 收缩；缩写式；紧缩" },
+      { word: "bellow", phonetic: "'beləʊ", trans: "v. 怒吼；咆哮 n. 吼叫声" }
+    ];
+
+    let deck = [...INITIAL_WORDS];
+    let idx = 0;
+    let revealed = false;
+    const records = [];
+
+    function speak(w) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(w);
+      u.lang = "en-US";
+      window.speechSynthesis.speak(u);
+    }
+
+    function pick(status) {
+      records.push({ word: deck[idx].word, status });
+      idx++;
+      revealed = false;
+      render();
+    }
+
+    function swapCurrentWord() {
+      const rest = deck.slice(idx + 1);
+      if (rest.length === 0) return;
+      const randPos = Math.floor(Math.random() * rest.length);
+      const current = deck[idx];
+      const picked = rest[randPos];
+      deck[idx] = picked;
+      deck[idx + 1 + randPos] = current;
+      revealed = false;
+      render();
+    }
+
+    function restart() {
+      deck = [...INITIAL_WORDS].sort(() => Math.random() - 0.5);
+      idx = 0;
+      revealed = false;
+      records.length = 0;
+      render();
+    }
+
+    function render() {
+      const stage = document.getElementById("stage");
+      const prog = document.getElementById("prog");
+      if (idx >= deck.length) {
+        prog.textContent = "已完成";
+        const known = records.filter(r => r.status === "已学会").length;
+        const hard = records.filter(r => r.status !== "已学会").map(r => r.word);
+        stage.innerHTML = `
+          <div class="result">
+            <h3 style="margin:0 0 8px;">🎉 本轮测试完成</h3>
+            <p style="margin:4px 0;">轻松拿下：<b>${known}</b> / ${deck.length} 词</p>
+            <p style="margin:4px 0;">需再过一遍：<b>${hard.length ? hard.join("、") : "无，全过关！"}</b></p>
+            <button type="button" class="primary" style="margin-top:12px; padding:0 18px;" onclick="restart()">打乱再测一轮</button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = deck[idx];
+      prog.textContent = `${idx + 1} / ${deck.length}`;
+      const canSwap = idx + 1 < deck.length;
+      stage.innerHTML = `
+        <div class="word">${item.word}</div>
+        <div class="phonetic">
+          <span>[${item.phonetic}]</span>
+          <span style="cursor:pointer;color:#d96b27;font-weight:600;" onclick="speak('${item.word}')">🔊 读一下</span>
+          ${canSwap ? `<button type="button" class="ghost-sm" onclick="swapCurrentWord()">🎲 换一词</button>` : ""}
+        </div>
+        <div class="meaning" onclick="revealed = true; render();">
+          ${revealed ? item.trans : "🙈 点这里先看中文释义（或直接凭第一反应点下方按钮）"}
+        </div>
+        <div class="btns">
+          <button type="button" onclick="pick('一点不会')">😵‍💫 一点不会</button>
+          <button type="button" onclick="pick('有点印象但想不起来')">🤔 有点印象但想不起来</button>
+          <button type="button" onclick="pick('记错了')">🙈 记错了</button>
+          <button type="button" onclick="pick('已学会')">✨ 已学会</button>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
