@@ -15,6 +15,16 @@
 2. 双击打开 `index.html`（或通过本地静态服务器打开）[cite: 4]。
 3. 点击顶部 **「导入 JSON / CSV」** 加载你的自定义词库即可开始使用[cite: 4]。
 
+
 ## 📄 开源协议
 
 本项目基于 [MIT License](LICENSE) 开源发布[cite: 3]。
+
+## 📚 词库数据来源
+
+- 本工作台支持用户导入自定义 JSON / CSV 词库。测试与日常使用的柯林斯星级与考试标签词库数据，整理自开源项目 [cd155/collins-vocabulary](https://github.com/cd155/collins-vocabulary) 及开源英汉词典 [ECDICT](https://github.com/skywind3000/ECDICT)（基于 MIT 开源协议分发）。
+- 感谢开源社区贡献者的整理与维护。
+
+---
+
+*Co-crafted with Gemini ✨*
